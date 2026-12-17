@@ -235,8 +235,11 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         }
     }
 
-    private boolean handleCompression(ChannelHandlerContext ctx, ByteBuf buffer) throws InvocationTargetException {
+    boolean handleCompression(ChannelHandlerContext ctx, ByteBuf buffer) throws InvocationTargetException {
         if (handledCompression) return false;
+        // names() copies the whole pipeline: only do it once the handler is known to exist,
+        // this method runs on every outgoing packet while there is no compression (threshold -1)
+        if (ctx.pipeline().get("compress") == null) return false;
         int compressIndex = ctx.pipeline().names().indexOf("compress");
         if (compressIndex == -1) return false;
         handledCompression = true;
